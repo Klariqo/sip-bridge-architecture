@@ -46,7 +46,7 @@ DIRECT (SIP Bridge):
                               $0 relay cost, sub-500ms total response latency
 ```
 
-The bridge handles SIP registration, RTP audio encoding/decoding, and presents a Twilio-compatible WebSocket interface to the AI worker. This last detail is critical: the AI processing worker does not need any modifications. It believes it is communicating with Twilio. The bridge is a drop-in transport replacement.
+The bridge handles SIP registration, RTP audio encoding/decoding, and presents a Twilio-compatible WebSocket interface to the AI worker. This matters because the AI processing worker does not need any modifications. It believes it is communicating with Twilio. The bridge is a drop-in transport replacement.
 
 ## Architecture at a Glance
 
@@ -89,7 +89,7 @@ This means:
 
 ### RTP Threading Model
 
-The bridge uses async I/O for SIP signaling and WebSocket communication, but a dedicated thread for RTP receive. This is deliberate: RTP packets arrive every 20ms, and any delay in reading from the UDP socket causes packet loss that manifests as choppy caller audio. A blocking socket read in a dedicated thread guarantees no packets are missed, even when the async event loop is busy processing WebSocket messages or SIP transactions.
+The bridge uses async I/O for SIP signaling and WebSocket communication, but a dedicated thread for RTP receive. This is deliberate: RTP packets arrive every 20ms, and any delay in reading from the UDP socket causes packet loss that results in choppy caller audio. A blocking socket read in a dedicated thread guarantees no packets are missed, even when the async event loop is busy processing WebSocket messages or SIP transactions.
 
 ### Pre-Buffering for Jitter Absorption
 
